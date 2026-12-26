@@ -5,6 +5,7 @@ import random
 import unittest
 
 from prefixlab.cache import Access, PrefixCache, Prompt
+from prefixlab.index import INDEXES
 
 
 def reference(prompts, capacity, size, window):
@@ -62,8 +63,10 @@ class AdaptiveTests(unittest.TestCase):
             Prompt(tuple(rng.randrange(3) for _ in range(rng.randint(1, 12))), rng.choice("ab"))
             for _ in range(200)
         ]
-        for capacity, size, window in itertools.product((1, 3, 7), (1, 2), (1, 8, 32)):
-            cache = PrefixCache(capacity, size, "adaptive", window=window)
+        for capacity, size, window, index in itertools.product(
+            (1, 3, 7), (1, 2), (1, 8, 32), INDEXES
+        ):
+            cache = PrefixCache(capacity, size, "adaptive", window=window, index=index)
             expected = reference(prompts, capacity, size, window)
             for prompt, (mode, event, count, delta) in zip(prompts, expected, strict=True):
                 self.assertEqual(cache.mode, mode)

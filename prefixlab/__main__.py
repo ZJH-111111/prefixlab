@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .cache import BASELINES, DEFAULT_WINDOW, POLICIES
 from .experiment import DEFAULT_BUDGETS, benchmark
+from .index import INDEXES
 from .report import write_results
 from .traces import read_trace, workloads
 
@@ -39,6 +40,12 @@ def main() -> None:
     )
     parser.add_argument("--adaptive", action="store_true", help="Include online policy selection.")
     parser.add_argument(
+        "--index",
+        choices=INDEXES,
+        default="cachetools",
+        help="LRU implementation for all indexes (default cachetools).",
+    )
+    parser.add_argument(
         "--window",
         type=positive,
         help=f"Previous requests scored by --adaptive (default {DEFAULT_WINDOW}).",
@@ -62,6 +69,7 @@ def main() -> None:
             args.history_factor,
             policies=POLICIES if args.adaptive else BASELINES,
             window=args.window or DEFAULT_WINDOW,
+            index=args.index,
         )
         if args.out:
             write_results(rows, args.out)

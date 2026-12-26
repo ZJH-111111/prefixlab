@@ -39,6 +39,7 @@ def benchmark(
     policies: tuple[str, ...] = BASELINES,
     window: int = DEFAULT_WINDOW,
     seed: int | None = None,
+    index: str = "cachetools",
 ) -> list[Result]:
     budgets = tuple(budgets)
     if not budgets or not policies:
@@ -50,7 +51,9 @@ def benchmark(
         total = sum(len(prompt.tokens) for prompt in prompts)
         for capacity in budgets:
             for policy in policies:
-                cache = PrefixCache(capacity, block_size, policy, history_factor, window)
+                cache = PrefixCache(
+                    capacity, block_size, policy, history_factor, window, index=index
+                )
                 reused = evictions = switches = gated = 0
                 previous = cache.mode
                 for prompt in prompts:

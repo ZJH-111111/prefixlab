@@ -20,4 +20,6 @@ jobs:
       - run: python -m prefixlab --out results
       - run: python -m prefixlab.study --out results
       - run: git diff --exit-code -- results
-      - run: python -m prefixlab --trace examples/branch.jsonl --block-size 2 --budgets 2 4 --adaptive --window 2 --out out
+      - run: python -m prefixlab --trace examples/branch.jsonl --block-size 2 --budgets 2 4 --adaptive --window 2 --index keys --out out
+      # Time varies by runner. Fail on semantic divergence, not speed.
+      - run: python -m prefixlab.bench --rounds 4 --out out

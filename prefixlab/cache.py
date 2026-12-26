@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from struct import pack
 
-from cachetools import LRUCache
+from .index import Index, make_index
 
 BASELINES = ("lru", "two-hit")
 POLICIES = (*BASELINES, "adaptive")
@@ -47,7 +47,7 @@ class Access:
     evicted: int
 
 
-def _access(index: LRUCache, path: list[bytes], history: LRUCache | None, size: int) -> Access:
+def _access(index: Index, path: list[bytes], history: Index | None, size: int) -> Access:
     """Update one bounded index, consulting only history from previous requests."""
     before = len(index)
     hits = 0
@@ -74,13 +74,13 @@ def _access(index: LRUCache, path: list[bytes], history: LRUCache | None, size: 
 class _Selector:
     """Score key-only LRU and two-hit simulations. They never supply KV blocks."""
 
-    def __init__(self, capacity: int, window: int):
-        self.lru = LRUCache(capacity)
-        self.gated = LRUCache(capacity)
+    def __init__(self, capacity: int, window: int, index: str):
+        self.lru = make_index(index, capacity)
+        self.gated = make_index(index, capacity)
         self.deltas: deque[int] = deque(maxlen=window)
         self.balance = 0
 
-    def observe(self, path: list[bytes], history: LRUCache, size: int, current: str) -> str:
+    def observe(self, path: list[bytes], history: Index, size: int, current: str) -> str:
         eager = _access(self.lru, path, None, size)
         gated = _access(self.gated, path, history, size)
         if len(self.deltas) == self.deltas.maxlen:
@@ -103,6 +103,8 @@ class PrefixCache:
         policy: str,
         history_factor: int = 4,
         window: int = DEFAULT_WINDOW,
+        *,
+        index: str = "cachetools",
     ):
         if any(type(n) is not int or n < 1 for n in (capacity, block_size, history_factor, window)):
             raise ValueError(
@@ -111,9 +113,9 @@ class PrefixCache:
         if policy not in POLICIES:
             raise ValueError(f"unsupported policy: {policy}")
         self.block_size = block_size
-        self.resident = LRUCache(capacity)
-        self.history = LRUCache(history_factor * capacity) if policy != "lru" else None
-        self.selector = _Selector(capacity, window) if policy == "adaptive" else None
+        self.resident = make_index(index, capacity)
+        self.history = make_index(index, history_factor * capacity) if policy != "lru" else None
+        self.selector = _Selector(capacity, window, index) if policy == "adaptive" else None
         self.mode = "two-hit" if policy == "two-hit" else "lru"
 
     def access(self, prompt: Prompt) -> Access:

@@ -2,6 +2,7 @@ import random
 import unittest
 
 from prefixlab.cache import BASELINES, POLICIES, Access, PrefixCache, Prompt
+from prefixlab.index import INDEXES
 
 
 class PrefixCacheTests(unittest.TestCase):
@@ -74,7 +75,10 @@ class PrefixCacheTests(unittest.TestCase):
         ]
         for policy in BASELINES:
             for capacity in (1, 3, 7):
-                cache = PrefixCache(capacity, 1, policy, history_factor=2)
+                caches = [
+                    PrefixCache(capacity, 1, policy, history_factor=2, index=index)
+                    for index in INDEXES
+                ]
                 resident, history = [], []
                 for prompt in prompts:
                     path = [
@@ -91,6 +95,7 @@ class PrefixCacheTests(unittest.TestCase):
                     expected = Access(
                         hits, len(set(after) - set(resident)), len(set(resident) - set(after))
                     )
-                    self.assertEqual(cache.access(prompt), expected)
-                    self.assertEqual(len(cache.resident), len(after))
+                    for cache in caches:
+                        self.assertEqual(cache.access(prompt), expected)
+                        self.assertEqual(len(cache.resident), len(after))
                     resident = after

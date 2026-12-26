@@ -6,6 +6,8 @@ PrefixLab 用 CPU 回放 token 序列。在线策略维护两个只记键的索�
 
 在 12 个随机种子的阶段切换实验中，每块 16 个 token、容量 8 块。在线策略将复用率从 LRU 的 **35.87% 提高到 37.67%**，3,456 个请求合计少预填充 5,088 个 token。增益随预算增大而缩小，部分场景会反转。这些是合成序列上的 KV 复用统计，未测量 GPU 性能。
 
+**多复用的代价有多大？** 把自适应策略的通用缓存换成只管理键的 LRU 索引，两组实验的 CPU 回放耗时中位数分别降低 **46.79% 和 46.49%**。同样使用纯键索引时，自适应策略仍比普通 LRU 多花约 16 ms 处理一组请求。[查看四方对照与原始计时](#索引优化与策略成本)
+
 ![不同块大小、固定总预算下，在线准入相对两种固定策略的复用率增益](results/study.svg)
 
 ## 复现结果
@@ -15,7 +17,8 @@ PrefixLab 用 CPU 回放 token 序列。在线策略维护两个只记键的索�
 ```sh
 python -m pip install -r requirements.txt
 python -m prefixlab.study --out results
-python -m prefixlab --adaptive --budgets 8 16
+python -m prefixlab --adaptive --budgets 8 16 --index keys
+python -m prefixlab.bench --rounds 12 --out out
 python -m unittest discover -s tests -v
 ```
 
@@ -23,10 +26,28 @@ python -m unittest discover -s tests -v
 - [逐种子明细](results/seeds.csv) 含 456 条记录。每个种子有 3 种块大小 × 4 档总预算 × 3 种策略，另加 2 次窗口对照。
 - [敏感度表](results/sensitivity.csv) 汇总每档结果与逐种子的胜、平、负，[实验代码](prefixlab/study.py) 给出分组和计算方式。
 - 静态基线可通过 `python -m prefixlab --out results` 单独复现，保留[最初的 24 组数据](results/summary.csv)和[对照图](results/reuse.svg)。
+- [索引基准原始数据](results/index-bench.json) 包含每轮纳秒耗时、执行顺序、逐种子复用量和运行环境。复测默认写入 `out/index-bench.json`，不覆盖已保存的样本。
+
+## 索引优化与策略成本
+
+所有索引都只需要知道一个键是否出现过，以及它的最近使用顺序。默认 `--index cachetools` 使用通用的 `LRUCache`，每个有效条目的值恒为 `True`。`--index keys` 改用[有界 OrderedDict](prefixlab/index.py)，直接用同一个有序映射判断存在性、更新顺序和淘汰最旧键。查询历史表时只检查成员关系，不改变顺序。Python 调用可写成 `PrefixCache(8, 16, "adaptive", index="keys")`。原调用方式和默认值保留。
+
+**先固定策略，比较索引。** 两组各含 12 个种子、3,456 个请求。每块 16 个 token，容量 8 块，在线窗口 8。表中为每组请求的 CPU 模拟耗时中位数，单位为毫秒。
+
+| 合成种子 | LRU · cachetools | LRU · 纯键 | 自适应 · cachetools | 自适应 · 纯键 | 自适应耗时降幅 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 101–112 | 37.14 | 25.20 | 76.61 | 40.77 | 46.79% |
+| 113–124 | 37.91 | 24.63 | 76.20 | 40.78 | 46.49% |
+
+**再固定纯键索引，比较策略。** 第一组从 LRU 换到自适应，复用量从 101,296 增至 106,384 个 token，少预填充 5,088 个，模拟耗时增加 15.56 ms。第二组复用量从 101,072 增至 107,088 个，少预填充 6,016 个，模拟耗时增加 16.14 ms。差值在舍入前计算。自适应需要额外维护历史和两个影子索引，替换索引只能降低这部分工作量。判断端到端收益仍要在真实引擎中测首 token 时延、吞吐和资源消耗。
+
+**计时方法。** [基准脚本](prefixlab/bench.py) 在 Windows、CPython 3.13.1、cachetools 6.2.1 上用 `perf_counter_ns` 记录墙钟耗时。每个组合预热一轮，再测 12 轮。每 4 轮让四个组合各出现在每个执行位置一次，并平衡相邻组合的先后顺序。每个种子从空缓存开始，阶段间保留状态。计时包含前缀摘要、缓存访问和复用计数，不含生成序列、构造缓存、逐请求校验或模型运行。全部计时样本参与中位数计算，降幅为 `1 − 纯键中位数 / 原中位数`。环境负载和运行时版本会影响耗时。
+
+**独立核对结果。** 3 个固定负载和 24 条随机序列，分别回放 3 种块大小与 4 档总预算。LRU、Two-hit 和 Adaptive 每种策略逐请求比较 91,776 次，合计 **275,328 次**。复用、准入、淘汰、驻留键集合均一致，有历史表时还核对历史键，自适应额外核对两个影子键集合、下次模式、窗口序列和分差。另用[小规模随机测试](tests/test_index.py)逐次排空参考缓存的副本，核对完整淘汰顺序。CI 全量校验状态并计时 4 轮，只要求结果一致，不设置速度门槛。
 
 ## 为什么要切换策略
 
-先用三个确定性序列分离干扰因素。下表每块 16 个 token，预算相同，每次实验从空缓存开始。复用率按输入 token 数加权。
+先用三个确定性序列分离干扰因素。下表每块 16 个 token，同一行三种策略的预算相同，每次实验从空缓存开始。复用率按输入 token 数加权。
 
 | 请求序列 | KV 块 | LRU | Two-hit | Adaptive | 在线切换次数 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -82,11 +103,11 @@ python -m prefixlab --trace examples/branch.jsonl --block-size 2 --budgets 2 4 -
 
 ## 正确性与边界
 
-[固定策略参考模型](tests/test_cache.py)和[在线参考模型](tests/test_adaptive.py)使用完整前缀、列表排序和显式求和独立复算。合计 5,100 次逐请求差分检查覆盖复用、写入和淘汰，在线部分还核对模式、窗口分差和容量边界。另有专门的回归用例验证切换时无法直接使用影子索引中的命中。[结果测试](tests/test_study.py) 从头生成表格和图并核对已保存文件。
+[固定策略参考模型](tests/test_cache.py)和[在线参考模型](tests/test_adaptive.py)使用完整前缀、列表排序和显式求和独立复算。两种索引各做 5,100 次逐请求差分检查，覆盖复用、写入和淘汰，在线部分还核对模式、窗口分差和容量边界。另有专门的回归用例验证切换时无法直接使用影子索引中的命中。[结果测试](tests/test_study.py) 从头生成表格和图并核对已保存文件。
 
 剩余预填充量等于输入 token 总数减去命中块的 token 总数。末尾不足一块的 token 全部计入剩余量。整段恰好命中时，模型按可复用 KV 上限计数，实际推理仍可能计算最后一个位置的 logits。模拟只处理串行请求间的缓存，忽略批调度、在途 KV、解码与设备开销。
 
 ## 开源基础
 
-- [tkem/cachetools v6.2.1](https://github.com/tkem/cachetools/tree/v6.2.1)（[MIT](https://github.com/tkem/cachetools/blob/v6.2.1/LICENSE)）通过 pip 安装。直接使用其 `LRUCache` 管理驻留块和历史键，项目在此之上实现前缀路径、二次准入、容量扫描和差分验证。
+- [tkem/cachetools v6.2.1](https://github.com/tkem/cachetools/tree/v6.2.1)（[MIT](https://github.com/tkem/cachetools/blob/v6.2.1/LICENSE)）通过 pip 安装。默认使用其 `LRUCache` 管理驻留块和历史键，并用它对照本项目的纯键索引。前缀路径、二次准入、在线切换、容量扫描和差分验证由本项目实现。
 - [vLLM v0.14.1 的前缀缓存设计](https://docs.vllm.ai/en/v0.14.1/design/prefix_caching/)（上游代码采用 [Apache-2.0](https://github.com/vllm-project/vllm/blob/v0.14.1/LICENSE)）提供完整块、父块参与键计算与逆序释放的设计参考。这里独立实现串行模型，不包含 vLLM 源码，也未在该引擎上实测。
