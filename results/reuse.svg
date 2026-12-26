@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="869" viewBox="0 0 860 869" role="img" aria-labelledby="title desc">
+<title id="title">Prompt token reuse by cache budget</title>
+<desc id="desc">Comparison of LRU and two-hit admission across workloads.</desc>
+<rect width="860" height="869" fill="#FAFBFD" rx="12"/>
+<g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<text x="30" y="38" font-size="24" fill="#213354" font-weight="700" text-anchor="start">Prompt token reuse</text>
+<text x="30" y="65" font-size="15" fill="#5B677F" font-weight="400" text-anchor="start">Serial replay   /   16 tokens per block</text>
+<rect x="573" y="31" width="21" height="10" fill="#3559B8"/>
+<text x="602" y="42" font-size="16" fill="#213354" font-weight="600" text-anchor="start">LRU</text>
+<rect x="668" y="31" width="21" height="10" fill="#087B70"/>
+<text x="697" y="42" font-size="16" fill="#213354" font-weight="600" text-anchor="start">Two-hit</text>
+<text x="30" y="103" font-size="12" fill="#5B677F" font-weight="700" text-anchor="start">KV BLOCKS</text>
+<text x="190.0" y="103" font-size="13" fill="#5B677F" font-weight="400" text-anchor="middle">0%</text>
+<text x="331.5" y="103" font-size="13" fill="#5B677F" font-weight="400" text-anchor="middle">25%</text>
+<text x="473.0" y="103" font-size="13" fill="#5B677F" font-weight="400" text-anchor="middle">50%</text>
+<text x="614.5" y="103" font-size="13" fill="#5B677F" font-weight="400" text-anchor="middle">75%</text>
+<text x="756.0" y="103" font-size="13" fill="#5B677F" font-weight="400" text-anchor="middle">100%</text>
+<rect x="24" y="122" width="812" height="29" rx="4" fill="#E8EDF5"/>
+<text x="34" y="142" font-size="15" fill="#213354" font-weight="700" text-anchor="start">Scan traffic</text>
+<text x="822" y="142" font-size="14" fill="#213354" font-weight="400" text-anchor="end">256 prompts</text>
+<path d="M190.0 162 v178" stroke="#D1DBEB"/>
+<path d="M331.5 162 v178" stroke="#D1DBEB"/>
+<path d="M473.0 162 v178" stroke="#D1DBEB"/>
+<path d="M614.5 162 v178" stroke="#D1DBEB"/>
+<path d="M756.0 162 v178" stroke="#D1DBEB"/>
+<text x="44" y="187" font-size="16" fill="#213354" font-weight="600" text-anchor="start">4</text>
+<text x="174" y="174" font-size="11" fill="#3559B8" font-weight="700" text-anchor="end">LRU</text>
+<rect x="190" y="162" width="172.91" height="15" rx="2" fill="#3559B8"/>
+<text x="370.91" y="175" font-size="14" fill="#3559B8" font-weight="600" text-anchor="start">30.5%</text>
+<text x="174" y="197" font-size="11" fill="#087B70" font-weight="700" text-anchor="end">TWO-HIT</text>
+<rect x="190" y="185" width="255.04" height="15" rx="2" fill="#087B70"/>
+<text x="453.04" y="198" font-size="14" fill="#087B70" font-weight="600" text-anchor="start">45.1%</text>
+<text x="44" y="233" font-size="16" fill="#213354" font-weight="600" text-anchor="start">8</text>
+<text x="174" y="220" font-size="11" fill="#3559B8" font-weight="700" text-anchor="end">LRU</text>
+<rect x="190" y="208" width="188.04" height="15" rx="2" fill="#3559B8"/>
+<text x="386.04" y="221" font-size="14" fill="#3559B8" font-weight="600" text-anchor="start">33.2%</text>
+<text x="174" y="243" font-size="11" fill="#087B70" font-weight="700" text-anchor="end">TWO-HIT</text>
+<rect x="190" y="231" width="255.04" height="15" rx="2" fill="#087B70"/>
+<text x="453.04" y="244" font-size="14" fill="#087B70" font-weight="600" text-anchor="start">45.1%</text>
+<text x="44" y="279" font-size="16" fill="#213354" font-weight="600" text-anchor="start">16</text>
+<text x="174" y="266" font-size="11" fill="#3559B8" font-weight="700" text-anchor="end">LRU</text>
+<rect x="190" y="254" width="218.29" height="15" rx="2" fill="#3559B8"/>
+<text x="416.29" y="267" font-size="14" fill="#3559B8" font-weight="600" text-anchor="start">38.6%</text>
+<text x="174" y="289" font-size="11" fill="#087B70" font-weight="700" text-anchor="end">TWO-HIT</text>
+<rect x="190" y="277" width="255.04" height="15" rx="2" fill="#087B70"/>
+<text x="453.04" y="290" font-size="14" fill="#087B70" font-weight="600" text-anchor="start">45.1%</text>
+<text x="44" y="325" font-size="16" fill="#213354" font-weight="600" text-anchor="start">32</text>
+<text x="174" y="312" font-size="11" fill="#3559B8" font-weight="700" text-anchor="end">LRU</text>
+<rect x="190" y="300" width="257.20" height="15" rx="2" fill="#3559B8"/>
+<text x="455.20" y="313" font-size="14" fill="#3559B8" font-weight="600" text-anchor="start">45.4%</text>
+<text x="174" y="335" font-size="11" fill="#087B70" font-weight="700" text-anchor="end">TWO-HIT</text>
+<rect x="190" y="323" width="255.04" height="15" rx="2" fill="#087B70"/>
+<text x="453.04" y="336" font-size="14" fill="#087B70" font-weight="600" text-anchor="start">45.1%</text>
+<rect x="24" y="359" width="812" height="29" rx="4" fill="#E8EDF5"/>
+<text x="34" y="379" font-size="15" fill="#213354" font-weight="700" text-anchor="start">Two visits</text>
+<text x="822" y="379" font-size="14" fill="#213354" font-weight="400" text-anchor="end">240 prompts</text>
+<path d="M190.0 399 v178" stroke="#D1DBEB"/>
+<path d="M331.5 399 v178" stroke="#D1DBEB"/>
+<path d="M473.0 399 v178" stroke="#D1DBEB"/>
+<path d="M614.5 399 v178" stroke="#D1DBEB"/>
+<path d="M756.0 399 v178" stroke="#D1DBEB"/>
+<text x="44" y="424" font-size="16" fill="#213354" font-weight="600" text-anchor="start">4</text>
+<text x="174" y="411" font-size="11" fill="#3559B8" font-weight="700" text-anchor="end">LRU</text>
+<rect x="190" y="399" width="278.65" height="15" rx="2" fill="#3559B8"/>
+<text x="476.65" y="412" font-size="14" fill="#3559B8" font-weight="600" text-anchor="start">49.2%</text>
+<text x="174" y="434" font-size="11" fill="#087B70" font-weight="700" text-anchor="end">TWO-HIT</text>
+<rect x="190" y="422" width="0.00" height="15" rx="2" fill="#087B70"/>
+<text x="198.00" y="435" font-size="14" fill="#087B70" font-weight="600" text-anchor="start">0.0%</text>
+<text x="44" y="470" font-size="16" fill="#213354" font-weight="600" text-anchor="start">8</text>
+<text x="174" y="457" font-size="11" fill="#3559B8" font-weight="700" text-anchor="end">LRU</text>
+<rect x="190" y="445" width="278.65" height="15" rx="2" fill="#3559B8"/>
+<text x="476.65" y="458" font-size="14" fill="#3559B8" font-weight="600" text-anchor="start">49.2%</text>
+<text x="174" y="480" font-size="11" fill="#087B70" font-weight="700" text-anchor="end">TWO-HIT</text>
+<rect x="190" y="468" width="0.00" height="15" rx="2" fill="#087B70"/>
+<text x="198.00" y="481" font-size="14" fill="#087B70" font-weight="600" text-anchor="start">0.0%</text>
+<text x="44" y="516" font-size="16" fill="#213354" font-weight="600" text-anchor="start">16</text>
+<text x="174" y="503" font-size="11" fill="#3559B8" font-weight="700" text-anchor="end">LRU</text>
+<rect x="190" y="491" width="278.65" height="15" rx="2" fill="#3559B8"/>
+<text x="476.65" y="504" font-size="14" fill="#3559B8" font-weight="600" text-anchor="start">49.2%</text>
+<text x="174" y="526" font-size="11" fill="#087B70" font-weight="700" text-anchor="end">TWO-HIT</text>
+<rect x="190" y="514" width="0.00" height="15" rx="2" fill="#087B70"/>
+<text x="198.00" y="527" font-size="14" fill="#087B70" font-weight="600" text-anchor="start">0.0%</text>
+<text x="44" y="562" font-size="16" fill="#213354" font-weight="600" text-anchor="start">32</text>
+<text x="174" y="549" font-size="11" fill="#3559B8" font-weight="700" text-anchor="end">LRU</text>
+<rect x="190" y="537" width="278.65" height="15" rx="2" fill="#3559B8"/>
+<text x="476.65" y="550" font-size="14" fill="#3559B8" font-weight="600" text-anchor="start">49.2%</text>
+<text x="174" y="572" font-size="11" fill="#087B70" font-weight="700" text-anchor="end">TWO-HIT</text>
+<rect x="190" y="560" width="0.00" height="15" rx="2" fill="#087B70"/>
+<text x="198.00" y="573" font-size="14" fill="#087B70" font-weight="600" text-anchor="start">0.0%</text>
+<rect x="24" y="596" width="812" height="29" rx="4" fill="#E8EDF5"/>
+<text x="34" y="616" font-size="15" fill="#213354" font-weight="700" text-anchor="start">Growing chats</text>
+<text x="822" y="616" font-size="14" fill="#213354" font-weight="400" text-anchor="end">240 prompts</text>
+<path d="M190.0 636 v178" stroke="#D1DBEB"/>
+<path d="M331.5 636 v178" stroke="#D1DBEB"/>
+<path d="M473.0 636 v178" stroke="#D1DBEB"/>
+<path d="M614.5 636 v178" stroke="#D1DBEB"/>
+<path d="M756.0 636 v178" stroke="#D1DBEB"/>
+<text x="44" y="661" font-size="16" fill="#213354" font-weight="600" text-anchor="start">4</text>
+<text x="174" y="648" font-size="11" fill="#3559B8" font-weight="700" text-anchor="end">LRU</text>
+<rect x="190" y="636" width="204.96" height="15" rx="2" fill="#3559B8"/>
+<text x="402.96" y="649" font-size="14" fill="#3559B8" font-weight="600" text-anchor="start">36.2%</text>
+<text x="174" y="671" font-size="11" fill="#087B70" font-weight="700" text-anchor="end">TWO-HIT</text>
+<rect x="190" y="659" width="204.10" height="15" rx="2" fill="#087B70"/>
+<text x="402.10" y="672" font-size="14" fill="#087B70" font-weight="600" text-anchor="start">36.1%</text>
+<text x="44" y="707" font-size="16" fill="#213354" font-weight="600" text-anchor="start">8</text>
+<text x="174" y="694" font-size="11" fill="#3559B8" font-weight="700" text-anchor="end">LRU</text>
+<rect x="190" y="682" width="217.82" height="15" rx="2" fill="#3559B8"/>
+<text x="415.82" y="695" font-size="14" fill="#3559B8" font-weight="600" text-anchor="start">38.5%</text>
+<text x="174" y="717" font-size="11" fill="#087B70" font-weight="700" text-anchor="end">TWO-HIT</text>
+<rect x="190" y="705" width="216.97" height="15" rx="2" fill="#087B70"/>
+<text x="414.97" y="718" font-size="14" fill="#087B70" font-weight="600" text-anchor="start">38.3%</text>
+<text x="44" y="753" font-size="16" fill="#213354" font-weight="600" text-anchor="start">16</text>
+<text x="174" y="740" font-size="11" fill="#3559B8" font-weight="700" text-anchor="end">LRU</text>
+<rect x="190" y="728" width="316.45" height="15" rx="2" fill="#3559B8"/>
+<text x="514.45" y="741" font-size="14" fill="#3559B8" font-weight="600" text-anchor="start">55.9%</text>
+<text x="174" y="763" font-size="11" fill="#087B70" font-weight="700" text-anchor="end">TWO-HIT</text>
+<rect x="190" y="751" width="315.59" height="15" rx="2" fill="#087B70"/>
+<text x="513.59" y="764" font-size="14" fill="#087B70" font-weight="600" text-anchor="start">55.8%</text>
+<text x="44" y="799" font-size="16" fill="#213354" font-weight="600" text-anchor="start">32</text>
+<text x="174" y="786" font-size="11" fill="#3559B8" font-weight="700" text-anchor="end">LRU</text>
+<rect x="190" y="774" width="462.23" height="15" rx="2" fill="#3559B8"/>
+<text x="660.23" y="787" font-size="14" fill="#3559B8" font-weight="600" text-anchor="start">81.7%</text>
+<text x="174" y="809" font-size="11" fill="#087B70" font-weight="700" text-anchor="end">TWO-HIT</text>
+<rect x="190" y="797" width="375.62" height="15" rx="2" fill="#087B70"/>
+<text x="573.62" y="810" font-size="14" fill="#087B70" font-weight="600" text-anchor="start">66.4%</text>
+<text x="30" y="854" font-size="13" fill="#5B677F" font-weight="400" text-anchor="start">Full blocks only   /   Cold start per run   /   Excludes decode</text>
+</g>
+</svg>
